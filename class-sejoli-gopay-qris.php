@@ -81,6 +81,7 @@ final class SejoliGopayQris extends \SejoliSA\Payment {
         add_filter( 'sejoli/payment/payment-options',   array( $this, 'add_payment_options' ),      100 );
         add_action( 'parse_query',                      array( $this, 'check_parse_query' ),        100 );
         add_action( 'sejoli/thank-you/render',          array( $this, 'check_for_redirect' ),                  1 );
+        add_action( 'sejoli/order/new',                 array( $this, 'save_unique_code' ),                    999 );
         add_filter( 'sejoli/email/template-directory',    array( $this, 'set_notification_template_directory' ), 100, 4 );
         add_filter( 'sejoli/whatsapp/template-directory', array( $this, 'set_notification_template_directory' ), 100, 4 );
     }
@@ -506,6 +507,23 @@ final class SejoliGopayQris extends \SejoliSA\Payment {
     }
 
     /**
+     * Save unique code immediately when a new order is created
+     * Hooked via action sejoli/order/new, priority 999
+     * @since   1.0.0
+     * @param   array $order_data
+     * @return  void
+     */
+    public function save_unique_code( array $order_data ) {
+
+        if ( 'gopay-qris' === $order_data['payment_gateway'] && ! empty( $this->unique_code ) ) {
+            $order_id = intval( $order_data['ID'] );
+            if ( null === $this->check_data_table( $order_id ) ) {
+                $this->add_to_table( $order_id, '', intval( $this->unique_code ) );
+            }
+        }
+    }
+
+    /**
      * Set order meta data for Gopay QRIS transactions
      * Hooked via filter sejoli/order/meta-data, priority 100
      * @since   1.0.0
@@ -643,7 +661,11 @@ final class SejoliGopayQris extends \SejoliSA\Payment {
                     ? intval( $order['meta_data']['gopay-qris']['unique_code'] )
                     : 0;
 
-                $this->add_to_table( $order['ID'], $payment_id, $sejoli_unique_code );
+                if ( null === $data_order ) {
+                    $this->add_to_table( $order['ID'], $payment_id, $sejoli_unique_code );
+                } else {
+                    $this->update_payment_id( $order['ID'], $payment_id );
+                }
                 $this->update_detail( $order['ID'], $data );
 
                 sejolisa_update_order_meta_data( $order['ID'], array(

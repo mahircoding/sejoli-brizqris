@@ -3,7 +3,7 @@
  * Plugin Name: Sejoli - Gopay QRIS Payment
  * Plugin URI:  https://solusiwp.web.id/item/sejoli-gopay-qris-payment
  * Description: Payment gateway Sejoli menggunakan Gopay QRIS dengan support webhook signature verification.
- * Version:     1.0.2
+ * Version:     1.0.3
  * Requires PHP: 7.2.1
  * Author:      SolusiWP
  * Author URI:  https://solusiwp.web.id
@@ -18,7 +18,7 @@ if ( ! defined( 'WPINC' ) ) {
     die;
 }
 
-define( 'SEJOLI_GOPAY_QRIS_VERSION', '1.0.2' );
+define( 'SEJOLI_GOPAY_QRIS_VERSION', '1.0.3' );
 define( 'SEJOLI_GOPAY_QRIS_DIR',     plugin_dir_path( __FILE__ ) );
 define( 'SEJOLI_GOPAY_QRIS_URL',     plugin_dir_url( __FILE__ ) );
 
